@@ -1,18 +1,15 @@
-# buddX – Çift kamera testi (bupp!)
+# buddX – İsteğe bağlı selfie testi (bupp!)
 
-Telefonda canlı kamerayla deneme sürümü. Tasarım Figma'daki "TEST – Çift kamera" ekranlarıyla birebir.
+Telefonda canlı kamerayla deneme sürümü. Tasarım Figma'daki "TEST – İsteğe bağlı selfie" ekranlarıyla birebir.
 
 ## GitHub Pages'te yayınlama
-1. GitHub'da yeni bir repo aç (ör. `buddx-cift-kamera`). Public olsun.
-2. "Add file → Upload files" ile bu klasördeki **tüm dosyaları** (index.html, icons.js, .png dosyaları, .nojekyll) yükle → Commit.
-3. Repo'da **Settings → Pages** → Source: "Deploy from a branch", Branch: `main`, klasör: `/ (root)` → Save.
-4. 1–2 dakika sonra adres çıkar: `https://KULLANICIADIN.github.io/buddx-cift-kamera/`
-5. Bu adresi telefonda **Safari** (iPhone) ya da **Chrome** (Android) ile aç, "Kamerayı aç"a bas, izin ver.
+1. Önceki repoyu kullanabilirsin: eski dosyaları silip bu klasördeki **tüm dosyaları** (index.html, icons.js, .png dosyaları, .nojekyll) yükle → Commit. (Ya da yeni bir public repo aç.)
+2. Settings → Pages → Branch: `main`, klasör: `/ (root)` → Save.
+3. Birkaç dakika sonra aynı adresi telefonda Safari / Chrome ile aç (önbellek için sayfayı yenile), "Kamerayı aç"a bas.
 
-## Nasıl çalışır
-- Telefon izin verirse ön ve arka kamera **aynı anda** canlı açılır, deklanşör ikisini aynı anda çeker.
-- iPhone'larda tarayıcı iki kamerayı aynı anda açmaya izin vermez. Bu durumda tek basışta önce arka, hemen ardından ön kamera **otomatik** çekilir (ikinci basış yok).
-- Kamera açılamazsa telefonun kamera uygulamasıyla iki adımda çekilir.
-- Fotoğraflar hiçbir yere yüklenmez; sadece telefonda, sayfa açıkken durur.
-
-Not: Sayfa `https` üzerinden açılmalı (GitHub Pages zaten https). Dosyayı doğrudan telefonda açarsan kamera çalışmaz.
+## Akış
+- Normal fotoğraf çekilir (tek kamera).
+- Selfie **isteğe bağlı**: sol üstteki "Selfie ekle" kutusuna dokununca ön kamera açılır. Kamera ekranında da, düzenleme ekranında da eklenebilir.
+- Selfie eklendiyse: kutuya dokununca büyük fotoğrafla yer değiştirir, sürükleyince diğer köşeye geçer, × ile kaldırılır.
+- Selfie eklenmediyse akışta kutu hiç görünmez.
+- Fotoğraflar hiçbir yere yüklenmez.
