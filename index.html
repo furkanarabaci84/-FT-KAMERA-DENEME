@@ -2,9 +2,10 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>buddX İsteğe bağlı selfie – test</title>
-<meta name="claude:search" content="Telefonda denenebilen bir bupp! prototipi, Figma tasarımıyla birebir. Normal fotoğraf çekilir; istenirse sol üstteki kutudan ön kamerayla selfie eklenir. Kategori çarktan seçilip paylaşılır; akışta selfie köşede küçük kutuda görünür ve dokununca büyük fotoğrafla yer değiştirir. Selfie eklenmezse kutu görünmez.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000">
+<title>buddX – Kendini göster (isteğe bağlı)</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{height:100%;background:#000;overflow:hidden;overscroll-behavior:none;font-family:-apple-system,"SF Pro Text","SF Pro Display",system-ui,sans-serif;color:#fff}
@@ -38,6 +39,11 @@ html,body{height:100%;background:#000;overflow:hidden;overscroll-behavior:none;f
 .xb::before,.xb::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:1.8px;margin:-.9px 0 0 -5px;background:#fff;border-radius:1px;transform:rotate(45deg)}
 .xb::after{transform:rotate(-45deg)}
 .cta{display:flex;align-items:center;justify-content:center;width:260px;height:52px;margin:0 auto;border-radius:26px;background:#fff;color:#000;font:600 16px -apple-system,system-ui,sans-serif;border:0}
+#mode{position:absolute;left:120px;top:774px;width:152px;height:32px;border-radius:16px;background:rgba(116,116,124,.12);z-index:25}
+#mode button{position:relative;z-index:1;height:28px;margin-top:2px;border:0;background:none;color:#fff;font:600 14px/28px -apple-system,system-ui,sans-serif;padding:0;cursor:pointer}
+#mode [data-m=f]{width:87px;margin-left:3px}#mode [data-m=v]{width:59px}
+#modeSel{position:absolute;left:3px;top:2px;width:87px;height:28px;border-radius:14px;background:#999;transition:left .22s cubic-bezier(.3,.7,.3,1),width .22s}
+#mode.v #modeSel{left:90px;width:59px}
 .flashFx{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
 </style>
 </head>
@@ -50,29 +56,29 @@ html,body{height:100%;background:#000;overflow:hidden;overscroll-behavior:none;f
   <video class="bg" id="vBack" playsinline muted autoplay></video>
   <div class="gt"></div>
   <img class="ov" src="ov_cam.png" alt="">
-  <div class="inset" id="camInset" style="left:16px;top:124px;display:none"><img id="camSm" alt=""><button class="xb" data-rm aria-label="Selfie'yi kaldır"></button></div>
-  <button class="addBox" id="camAdd" style="left:16px;top:124px" aria-label="Selfie ekle"><i></i><span>Selfie ekle</span></button>
+  <div class="inset" id="camInset" style="left:16px;top:124px;display:none"><img id="camSm" alt=""><button class="xb" data-rm aria-label="Fotoğrafı kaldır"></button></div>
+  <button class="addBox" id="camAdd" style="left:16px;top:124px" aria-label="Kendini göster"><i></i><span>Kendini göster</span></button>
   <div id="camStart" style="position:absolute;left:28px;right:28px;top:330px;text-align:center;z-index:30"><p style="font:500 15px/20px -apple-system,system-ui,sans-serif;color:rgba(255,255,255,.8);margin-bottom:20px">Test için kameraya izin ver.</p><button class="cta" id="camAllow">Kamerayı aç</button></div>
   <div class="flashFx" id="fx1"></div>
   <button class="hit" id="camX" style="left:16px;top:64px;width:44px;height:44px;border-radius:22px" aria-label="Kapat"></button>
   <button class="hit" id="shut" style="left:160px;top:684px;width:72px;height:72px;border-radius:36px" aria-label="Çek"></button>
   <button class="hit" id="flash" style="left:96px;top:700px;width:40px;height:40px;border-radius:20px" aria-label="Flaş"></button>
   <button class="hit" id="flip" style="left:256px;top:700px;width:40px;height:40px;border-radius:20px" aria-label="Çevir"></button>
-  <button class="hit" data-m="f" style="left:123px;top:776px;width:84px;height:28px;border-radius:14px" aria-label="Fotoğraf"></button>
-  <button class="hit" data-m="v" style="left:207px;top:776px;width:62px;height:28px;border-radius:14px" aria-label="Video"></button>
+  <div id="mode"><i id="modeSel"></i><button data-m="f" class="on">Fotoğraf</button><button data-m="v">Video</button></div>
   <input type="file" accept="image/*" capture="environment" id="inBack" hidden>
   <input type="file" accept="image/*" capture="user" id="inFront" hidden>
 </section>
 
-<!-- SELFIE KAMERASI -->
+<!-- KENDİNİ GÖSTER: ÖN KAMERA -->
 <section class="scr" id="sel">
   <div class="bg" style="background:radial-gradient(120% 70% at 50% 35%,#2b2b31,#101012)"></div>
   <video class="bg" id="vFront" playsinline muted autoplay style="transform:scaleX(-1)"></video>
   <div class="gt"></div>
   <img class="ov" src="ov_selfie.png" alt="">
+  <div style="position:absolute;left:72px;top:64px;font:600 17px/22px -apple-system,'SF Pro',system-ui,sans-serif;color:#fff;pointer-events:none">Kendini göster</div>
   <div class="flashFx" id="fx2"></div>
   <button class="hit" id="selX" style="left:16px;top:64px;width:44px;height:44px;border-radius:22px" aria-label="Vazgeç"></button>
-  <button class="hit" id="selShut" style="left:160px;top:684px;width:72px;height:72px;border-radius:36px" aria-label="Selfie çek"></button>
+  <button class="hit" id="selShut" style="left:160px;top:684px;width:72px;height:72px;border-radius:36px" aria-label="Çek"></button>
   <button class="hit" id="selFlash" style="left:96px;top:700px;width:40px;height:40px;border-radius:20px" aria-label="Flaş"></button>
   <button class="hit" id="selFlip" style="left:256px;top:700px;width:40px;height:40px;border-radius:20px" aria-label="Çevir"></button>
 </section>
@@ -84,7 +90,7 @@ html,body{height:100%;background:#000;overflow:hidden;overscroll-behavior:none;f
 #wheelHit{position:absolute;left:0;top:520px;width:125px;height:290px;touch-action:none;z-index:5}
 .wi{position:absolute;border-radius:50%;display:grid;place-items:center;pointer-events:none;will-change:transform}
 .wi svg{display:block}
-#catLbl{position:absolute;left:4px;top:660px;width:71px;text-align:center;font-weight:500;font-size:10px;line-height:12px;z-index:6;pointer-events:none}
+#catLbl{position:absolute;left:4px;top:660px;width:71px;text-align:center;font-weight:700;font-size:10px;line-height:12px;z-index:6;pointer-events:none}
 #t1{position:absolute;left:141px;top:648px;font-size:12px;line-height:14px;font-weight:500}
 #txt{position:absolute;left:141px;top:664px;width:170px;height:20px;background:none;border:0;outline:none;color:#fff;font:500 14px -apple-system,system-ui,sans-serif;-webkit-user-select:text;user-select:text;padding:0;z-index:7}
 #txt::placeholder{color:rgba(255,255,255,.6)}
@@ -98,14 +104,14 @@ html,body{height:100%;background:#000;overflow:hidden;overscroll-behavior:none;f
   <div id="wheel"></div>
   <div id="catLbl">Spontane</div>
   <div id="wheelHit"></div>
-  <div id="t1">Aklındaki buluşmayı başlat!</div>
+  <div id="t1">Anlık buluşmaya hazırım!</div>
   <input id="txt" placeholder="Ne yapmak istediğini yaz..." maxlength="80" enterkeyhint="done">
   <img class="ov" src="ov_edit.png" alt="" style="z-index:8">
   <button class="hit" id="edX" style="left:16px;top:64px;width:44px;height:44px;border-radius:22px;z-index:9" aria-label="Geri"></button>
   <button class="hit" id="send" style="left:321px;top:754px;width:56px;height:56px;border-radius:28px;z-index:9" aria-label="Paylaş"></button>
   <button class="hit" id="edMore" style="left:333px;top:64px;width:44px;height:164px;border-radius:22px;z-index:9" aria-label="Süre, konum, etiket"></button>
-  <div class="inset" id="edInset" style="left:16px;top:124px"><img id="edSm" alt=""><button class="xb" data-rm aria-label="Selfie'yi kaldır"></button></div>
-  <button class="addBox" id="edAdd" style="left:16px;top:124px" aria-label="Selfie ekle"><i></i><span>Selfie ekle</span></button>
+  <div class="inset" id="edInset" style="left:16px;top:124px"><img id="edSm" alt=""><button class="xb" data-rm aria-label="Fotoğrafı kaldır"></button></div>
+  <button class="addBox" id="edAdd" style="left:16px;top:124px" aria-label="Kendini göster"><i></i><span>Kendini göster</span></button>
 </section>
 
 <!-- AKIŞ -->
@@ -158,7 +164,7 @@ const $=id=>document.getElementById(id);
 const stage=$('stage');
 function fit(){const s=Math.min(innerWidth/393,innerHeight/852);stage.style.transform=`translate(${-393*s/2}px,${-852*s/2}px) scale(${s})`}
 fit();addEventListener('resize',fit);
-const CATS=[{n:'Spontane',c:'#E5504A'},{n:'Go',c:'#73D87F'},{n:'Food',c:'#EF9C56'},{n:'Travel',c:'#6ACEE5'},{n:'Home',c:'#A080FA'},{n:'Pet',c:'#ED89EF'}];
+const CATS=[{n:'Spontane',c:'#E5504A',t:'Anlık buluşmaya hazırım!'},{n:'Go',c:'#73D87F',t:'Birlikte harekete geçelim!'},{n:'Food',c:'#EF9C56',t:'Masama davet ediyorum!'},{n:'Travel',c:'#6ACEE5',t:'Yol arkadaşımı arıyorum!'},{n:'Home',c:'#A080FA',t:'Evimde misafir ediyorum!'},{n:'Pet',c:'#ED89EF',t:'Patili dostları tanıştıralım!'}];
 const N=CATS.length;
 let main=null,selfie=null,swapped=false,pos=0,corner=0,selFrom='cam';
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1900)};
@@ -183,8 +189,8 @@ if(!hasCam)$('camStart').style.display='none';
 const CORN={cam:[[16,124],[273,124]],edit:[[16,124],[217,124]],feed:[[16,124],[273,124]]};
 function placeAt(el,set){const c=CORN[set][corner];el.style.left=c[0]+'px';el.style.top=c[1]+'px'}
 function refreshBoxes(){
- const has=!!selfie;
- $('camAdd').style.display=has?'none':'flex';$('camInset').style.display=has?'block':'none';if(has)$('camSm').src=selfie;
+ const has=!!selfie,vid=mode==='v';
+ $('camAdd').style.display=(has||vid)?'none':'flex';$('camInset').style.display=(has&&!vid)?'block':'none';if(has)$('camSm').src=selfie;
  $('edAdd').style.display=has?'none':'flex';$('edInset').style.display=has?'block':'none';
  if(has){placeAt($('camInset'),'cam');placeAt($('edInset'),'edit')}
  paintEdit()}
@@ -195,8 +201,8 @@ function insetCtl(el,set,onTap,drag){let p0,o0,moved=false,down=false;
  el.addEventListener('pointermove',e=>{if(!down)return;const p=toStage(e),dx=p[0]-p0[0],dy=p[1]-p0[1];if(Math.hypot(dx,dy)>7)moved=true;if(moved&&drag){el.style.left=o0[0]+dx+'px';el.style.top=o0[1]+dy+'px'}});
  el.addEventListener('pointerup',()=>{if(!down)return;down=false;el.style.transition='';if(!moved){onTap();return}if(drag){corner=(el.offsetLeft+52>196)?1:0;placeAt(el,set);buzz()}});
  el.addEventListener('pointercancel',()=>{down=false;el.style.transition='';placeAt(el,set)})}
-document.querySelectorAll('[data-rm]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();selfie=null;swapped=false;corner=0;buzz();refreshBoxes();toast('Selfie kaldırıldı')}));
-insetCtl($('camInset'),'cam',()=>toast('Fotoğrafı çekince yer değiştirebilirsin'),true);
+document.querySelectorAll('[data-rm]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();selfie=null;swapped=false;corner=0;buzz();refreshBoxes()}));
+insetCtl($('camInset'),'cam',()=>{},true); /* kamera ekranında yer değiştirme yok */
 insetCtl($('edInset'),'edit',()=>{swapped=!swapped;paintEdit();buzz()},true);
 
 /* SELFIE KAMERASI */
@@ -205,23 +211,25 @@ async function openSelfie(from){selFrom=from;buzz();
  else{$('inFront').value='';$('inFront').click()}}
 $('camAdd').onclick=()=>openSelfie('cam');
 $('edAdd').onclick=()=>openSelfie('edit');
-async function selfieDone(url){selfie=url;swapped=false;show(selFrom);refreshBoxes();toast('Selfie eklendi');if(selFrom==='cam')await open('environment');else stop()}
+async function selfieDone(url){selfie=url;swapped=false;show(selFrom);refreshBoxes();if(selFrom==='cam')await open('environment');else stop()}
 $('selShut').onclick=async()=>{buzz();fx('fx2');const u=await frame($('vFront'),true);selfieDone(u)};
 $('selX').onclick=async()=>{show(selFrom);if(selFrom==='cam')await open('environment');else stop()};
-$('selFlip').onclick=()=>toast('Selfie için ön kamera kullanılır');
+$('selFlip').onclick=()=>{};
 $('selFlash').onclick=()=>toast('Test: flaş kapalı');
-$('inFront').onchange=async e=>{const f=e.target.files[0];if(!f)return;selfie=await load(f);swapped=false;refreshBoxes();toast('Selfie eklendi')};
+$('inFront').onchange=async e=>{const f=e.target.files[0];if(!f)return;selfie=await load(f);swapped=false;refreshBoxes()};
 
 /* ANA FOTOĞRAF */
-document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(b.dataset.m!=='f')toast('Bu testte sadece Fotoğraf var')});
-$('flip').onclick=()=>toast('Selfie için sol üstteki kutuyu kullan');
+let mode='f';
+/* Video modunda "Kendini göster" kutusu gösterilmez (kural). Prototipte video çekimi yok. */
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$('mode').classList.toggle('v',mode==='v');refreshBoxes()});
+$('flip').onclick=()=>toast('Prototipte sadece arka kamera');
 $('flash').onclick=()=>toast('Test: flaş kapalı');
 $('camX').onclick=()=>toast('Test: kamera kapanmıyor');
-$('shut').onclick=async()=>{buzz();if(camOn&&stream){fx('fx1');main=await frame($('vBack'),false);stop();openEdit()}else{$('inBack').value='';$('inBack').click()}};
+$('shut').onclick=async()=>{if(mode==='v'){toast('Prototipte video çekimi yok');return}buzz();if(camOn&&stream){fx('fx1');main=await frame($('vBack'),false);stop();openEdit()}else{$('inBack').value='';$('inBack').click()}};
 $('inBack').onchange=async e=>{const f=e.target.files[0];if(!f)return;main=await load(f);openEdit()};
 
 /* DÜZENLEME */
-function openEdit(){pos=0;$('txt').value='';buildWheel();refreshBoxes();show('edit');if(!selfie)toast('İstersen sol üstten selfie ekleyebilirsin')}
+function openEdit(){pos=0;$('txt').value='';buildWheel();refreshBoxes();show('edit')}
 $('edX').onclick=async()=>{show('cam');refreshBoxes();await open('environment')};
 $('edMore').onclick=()=>toast('Test: süre 1 sa, konum ve etiket sabit');
 const CX=-26,CY=665;
@@ -234,7 +242,7 @@ function setWheel(){const sel=((Math.round(pos)%N)+N)%N;
   const isSel=a<.5,c=CATS[i];
   el.style.cssText=`left:${x-sz/2}px;top:${y-sz/2}px;width:${sz}px;height:${sz}px;opacity:${op};`+(isSel?`background:linear-gradient(${rgba(c.c,.22)},${rgba(c.c,.22)}),rgba(44,44,46,.6);border:1.5px solid ${c.c};-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);`:`background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);`);
   const sv=el.firstElementChild;const isz=c.n==='Spontane'?(isSel?[17.3,22]:[14,18]):(isSel?[22,22]:[20,20]);sv.style.width=isz[0]+'px';sv.style.height=isz[1]+'px';sv.style.opacity=isSel?1:.6});
- $('catLbl').textContent=CATS[sel].n}
+ $('catLbl').textContent=CATS[sel].n;$('t1').textContent=CATS[sel].t}
 (()=>{const h=$('wheelHit');let y0=null,p0=0,moved=false;
  h.addEventListener('pointerdown',e=>{y0=toStage(e)[1];p0=pos;moved=false;h.setPointerCapture(e.pointerId)});
  h.addEventListener('pointermove',e=>{if(y0===null)return;const dy=toStage(e)[1]-y0;if(Math.abs(dy)>5)moved=true;const np=p0-dy/60;if(Math.round(np)!==Math.round(pos))buzz();pos=np;setWheel()});
@@ -242,21 +250,21 @@ function setWheel(){const sel=((Math.round(pos)%N)+N)%N;
  h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end)})();
 function animTo(t){const s=pos,st=performance.now(),d=220;function f(n){const k=Math.min(1,(n-st)/d),e=1-Math.pow(1-k,3);pos=s+(t-s)*e;setWheel();if(k<1)requestAnimationFrame(f);else{pos=t;setWheel()}}requestAnimationFrame(f);if(Math.round(s)!==t)buzz()}
 $('txt').addEventListener('keydown',e=>{if(e.key==='Enter')$('txt').blur()});
-$('send').onclick=()=>{if(!$('txt').value.trim()){toast('Önce ne yapmak istediğini yaz');$('txt').focus();return}buzz();openFeed()};
+$('send').onclick=()=>{buzz();openFeed()};
 
 /* AKIŞ */
 function paintFeed(){$('fBg').src=(selfie&&swapped)?selfie:main;if(selfie)$('fSm').src=swapped?main:selfie}
 function openFeed(){const c=CATS[((Math.round(pos)%N)+N)%N];
  paintFeed();$('fInset').style.display=selfie?'block':'none';if(selfie)placeAt($('fInset'),'feed');
- $('avImg').src=selfie||main;
+ $('avImg').removeAttribute('src');$('avImg').style.display='none';
  const ch=$('chip');ch.innerHTML=ICONS[c.n]+c.n;ch.style.background=`linear-gradient(${rgba(c.c,.22)},${rgba(c.c,.22)}),rgba(44,44,46,.6)`;ch.style.border=`1px solid ${c.c}`;
  ch.firstElementChild.style.width=(c.n==='Spontane'?9.5:12)+'px';
  $('loc').innerHTML=ICONS.Pin+'Kadıköy, İstanbul';
- $('fTxt').textContent=$('txt').value.trim();
+ $('fTxt').textContent=$('txt').value.trim()||c.t; /* açıklama boşsa kategori yazısı */
  const cap=$('cap');cap.style.left='203px';cap.style.width='174px';cap.style.borderRadius='23px';cap.style.background=c.c;
- show('feed');toast(selfie?'Paylaşıldı · selfie köşede':'Paylaşıldı · selfie eklenmedi, kutu görünmez')}
+ show('feed')}
 insetCtl($('fInset'),'feed',()=>{const a=$('fBg'),b=$('fSm');a.style.opacity=0;b.style.opacity=0;buzz();setTimeout(()=>{swapped=!swapped;paintFeed();a.style.opacity=1;b.style.opacity=1},170)},false);
-$('again').onclick=async()=>{main=selfie=null;swapped=false;corner=0;refreshBoxes();show('cam');await open('environment')};
+$('again').onclick=async()=>{main=selfie=null;swapped=false;corner=0;mode='f';$('mode').classList.remove('v');refreshBoxes();show('cam');await open('environment')};
 }
 </script>
 </body>
